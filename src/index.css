@@ -104,3 +104,23 @@ body {
   background: rgba(139, 92, 246, 0.3);
 }
 
+.wave-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.wave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: wave-move 3s linear infinite;
+}
+
+@keyframes wave-move {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+

@@ -1,0 +1,30 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and progress data",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string", "description": "Unique username" },
+        "avatar": { "type": "string", "description": "Base64 or URL avatar" },
+        "weight": { "type": "string" },
+        "height": { "type": "string" },
+        "age": { "type": "string" },
+        "note": { "type": "string" },
+        "exp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "premiumUntil": { "type": "string", "format": "date-time" },
+        "aiRequests": { "type": "integer" },
+        "lastWheelSpin": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["username", "exp", "level"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles indexed by UID"
+    }
+  }
+}

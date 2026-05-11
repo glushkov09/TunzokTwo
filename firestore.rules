@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection test document
+    match /_connection_test/test {
+      allow get: if true;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'glushkovtop@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUser(data) {
+      return data.username is string && data.username.size() >= 3 && data.username.size() <= 32 &&
+             data.exp is int && data.exp >= 0 &&
+             data.level is int && data.level >= 1 &&
+             (data.avatar == null || (data.avatar is string && data.avatar.size() <= 2048)) &&
+             (data.weight == null || (data.weight is string && data.weight.size() <= 10)) &&
+             (data.height == null || (data.height is string && data.height.size() <= 10)) &&
+             (data.age == null || (data.age is string && data.age.size() <= 10)) &&
+             (data.note == null || (data.note is string && data.note.size() <= 1000)) &&
+             (data.premiumUntil == null || data.premiumUntil is string) &&
+             (data.lastWheelSpin == null || data.lastWheelSpin is timestamp) &&
+             (data.aiRequests == null || (data.aiRequests is int && data.aiRequests >= 0 && data.aiRequests <= 10000));
+    }
+
+    // --- Collections ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin(); // Only admin can list users
+
+      allow create: if isOwner(userId) && 
+                      isValidId(userId) &&
+                      isValidUser(incoming()) && 
+                      incoming().createdAt == request.time;
+      
+      allow update: if (isOwner(userId) || isAdmin()) && 
+                      isValidUser(incoming()) && 
+                      incoming().username == existing().username &&
+                      incoming().createdAt == existing().createdAt &&
+                      (
+                        isAdmin() || (
+                          // Profile Actions
+                          (incoming().diff(existing()).affectedKeys().hasOnly(['avatar', 'weight', 'height', 'age', 'note', 'name'])) ||
+                          // Game Logic Actions (Progress and AI)
+                          (
+                            incoming().diff(existing()).affectedKeys().hasOnly(['exp', 'level', 'premiumUntil', 'aiRequests', 'lastWheelSpin']) &&
+                            (
+                              !incoming().diff(existing()).affectedKeys().hasAny(['lastWheelSpin']) ||
+                              (existing().lastWheelSpin == null || request.time >= existing().lastWheelSpin + duration.value(24, 'h'))
+                            ) &&
+                            // Prevent "Infinite Money" - user can't just set aiRequests to 9999 unless it's a small jump from spin
+                            (
+                              !incoming().diff(existing()).affectedKeys().hasAny(['aiRequests']) ||
+                              (incoming().aiRequests <= existing().aiRequests + 100)
+                            )
+                          )
+                        )
+                      );
+      
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // System collections
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Only manual via Firebase Console
+    }
+  }
+}
