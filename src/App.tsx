@@ -2347,7 +2347,18 @@ const AuthScreen = ({
   const handleGuestLogin = async () => {
     setError('');
     try {
-      await signInAnonymously(auth);
+      const result = await signInAnonymously(auth);
+      onAuthSuccess({
+        id: result.user.uid,
+        name: 'Гость',
+        username: `guest_${result.user.uid.slice(0, 8)}`,
+        avatar: `https://picsum.photos/seed/${result.user.uid}/200/200`,
+        exp: 0,
+        level: 1,
+        aiRequests: 5,
+        premiumUntil: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        lastWheelSpin: null
+      });
     } catch (err: any) {
       console.error(err);
       setError(err.code === 'auth/operation-not-allowed'
