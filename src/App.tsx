@@ -7,7 +7,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Home, User, Users, Settings, Youtube, Send, Video, Moon, Sun, Wind, Play, X, Music, Clock, Mail, Trophy, Share2, Activity, Sparkles, ExternalLink, Camera, Footprints, Dumbbell, Plus, History, Info, Bell, LogIn } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, signOut } from 'firebase/auth';
 import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp, getDocs, collection, query, where, getDocFromServer, deleteDoc } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
@@ -2344,6 +2344,18 @@ const AuthScreen = ({
     setError('Вход через Google временно отключён. Используйте логин и пароль.');
   };
 
+  const handleGuestLogin = async () => {
+    setError('');
+    try {
+      await signInAnonymously(auth);
+    } catch (err: any) {
+      console.error(err);
+      setError(err.code === 'auth/operation-not-allowed'
+        ? 'Гостевой вход ещё не включён в Firebase.'
+        : 'Не удалось войти как гость. Попробуйте ещё раз.');
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black overflow-y-auto py-10">
       <div className="neon-bg" />
@@ -2527,6 +2539,14 @@ const AuthScreen = ({
                </svg>
             </div>
             {t('googleLogin')}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleGuestLogin}
+            className="w-full py-4 bg-cyan-400/10 hover:bg-cyan-400/20 text-cyan-200 border border-cyan-300/30 rounded-2xl font-black uppercase tracking-widest text-xs transition-all flex items-center justify-center gap-3 active:scale-95 shadow-lg shadow-cyan-500/10"
+          >
+            ГОСТЬ
           </button>
 
           {!isRegister && (
@@ -3049,12 +3069,12 @@ export default function App() {
           const userDoc = await getDoc(doc(db, "users", fbUser.uid));
           if (userDoc.exists()) {
             setUser({ ...userDoc.data(), id: fbUser.uid } as any);
-          } else if (fbUser.displayName) {
-            // Register new Google user
+          } else if (fbUser.displayName || fbUser.isAnonymous) {
+            // Register a new Google or anonymous user profile
             const premiumUntil = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
             const userData = {
-              name: fbUser.displayName,
-              username: fbUser.email ? fbUser.email.split('@')[0] : (fbUser.displayName || `user_${fbUser.uid.slice(0, 5)}`),
+              name: fbUser.displayName || 'Гость',
+              username: fbUser.email ? fbUser.email.split('@')[0] : (fbUser.displayName || `guest_${fbUser.uid.slice(0, 8)}`),
               avatar: fbUser.photoURL || `https://picsum.photos/seed/${fbUser.uid}/200/200`,
               weight: "", height: "", age: "", note: "",
               exp: 0, level: 1, premiumUntil, aiRequests: 5,
