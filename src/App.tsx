@@ -2523,11 +2523,12 @@ const AuthScreen = ({
             {isRegister ? t('createAccount') : t('login')}
           </button>
 
+          <div className="grid grid-cols-2 gap-3 w-full">
           <button 
             type="button"
             onClick={handleGoogleLogin}
             disabled
-            className="w-full py-4 bg-white/5 text-primary/50 border border-white/10 rounded-2xl font-black uppercase tracking-widest text-xs transition-all flex items-center justify-center gap-3 cursor-not-allowed opacity-70"
+            className="min-w-0 py-4 bg-white/5 text-primary/50 border border-white/10 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center justify-center gap-2 cursor-not-allowed opacity-70"
             aria-label="Google login temporarily disabled"
           >
             <div className="w-5 h-5 flex items-center justify-center bg-white rounded-full">
@@ -2538,16 +2539,17 @@ const AuthScreen = ({
                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
                </svg>
             </div>
-            {t('googleLogin')}
+            <span className="truncate">{t('googleLogin')}</span>
           </button>
 
           <button
             type="button"
             onClick={handleGuestLogin}
-            className="w-full py-4 bg-cyan-400/10 hover:bg-cyan-400/20 text-cyan-200 border border-cyan-300/30 rounded-2xl font-black uppercase tracking-widest text-xs transition-all flex items-center justify-center gap-3 active:scale-95 shadow-lg shadow-cyan-500/10"
+            className="min-w-0 py-4 bg-purple-600/20 hover:bg-purple-600/35 text-purple-200 border border-purple-400/30 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center justify-center gap-2 active:scale-95 shadow-lg shadow-purple-500/10"
           >
-            ГОСТЬ
+            <User size={15} /> <span>ГОСТЬ</span>
           </button>
+          </div>
 
           {!isRegister && (
             <button 
@@ -3080,6 +3082,8 @@ export default function App() {
               exp: 0, level: 1, premiumUntil, aiRequests: 5,
               lastWheelSpin: null, createdAt: serverTimestamp()
             };
+            // Show the app immediately; Firestore persistence follows in the same flow.
+            setUser({ ...userData, id: fbUser.uid } as any);
             await setDoc(doc(db, "users", fbUser.uid), userData);
             setUser({ ...userData, id: fbUser.uid } as any);
           }
