@@ -7,7 +7,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Home, User, Users, Settings, Youtube, Send, Video, Moon, Sun, Wind, Play, X, Music, Clock, Mail, Trophy, Share2, Activity, Sparkles, ExternalLink, Camera, Footprints, Dumbbell, Plus, History, Info, Bell, LogIn } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
-import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp, getDocs, collection, query, where, getDocFromServer, deleteDoc } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
@@ -2261,18 +2261,11 @@ const AuthScreen = ({
   }, [isRegister]);
 
   const checkUsername = async (name: string) => {
-    const safeName = sanitizeInput(name);
-    if (!safeName || safeName.length < 3) return;
-    setIsCheckingUsername(true);
-    try {
-      const q = query(collection(db, "users"), where("username", "==", safeName));
-      const snapshot = await getDocs(q);
-      setUsernameExists(!snapshot.empty);
-    } catch (err) {
-      console.error("User check error:", err);
-    } finally {
-      setIsCheckingUsername(false);
-    }
+    // User documents intentionally do not allow public list/query access.
+    // The deterministic Firebase email below is the uniqueness check.
+    const safeName = sanitizeInput(name).trim();
+    setUsernameExists(false);
+    setIsCheckingUsername(Boolean(safeName) && safeName.length < 3);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -2330,7 +2323,7 @@ const AuthScreen = ({
         onAuthSuccess(userData);
       } catch (err: any) {
         console.error(err);
-        setError(err.message || 'Registration failed');
+        setError(err.code === 'auth/email-already-in-use' ? t('usernameTaken') : 'Registration failed');
       }
     } else {
       try {
@@ -2350,16 +2343,8 @@ const AuthScreen = ({
     }
   };
 
-  const handleGoogleLogin = async () => {
-    try {
-      const provider = new GoogleAuthProvider();
-      const fbRes = await signInWithPopup(auth, provider);
-      // Data sync is handled by App.tsx useEffect[onAuthStateChanged]
-      addNotification(t('welcome'), t('loginSuccess'), 'update');
-    } catch (err: any) {
-      console.error(err);
-      setError(err.message || 'Google login failed');
-    }
+  const handleGoogleLogin = () => {
+    setError('Вход через Google временно отключён. Используйте логин и пароль.');
   };
 
   return (
@@ -2532,7 +2517,9 @@ const AuthScreen = ({
           <button 
             type="button"
             onClick={handleGoogleLogin}
-            className="w-full py-4 bg-white/5 hover:bg-white/10 text-primary border border-white/10 rounded-2xl font-black uppercase tracking-widest text-xs transition-all flex items-center justify-center gap-3 active:scale-95"
+            disabled
+            className="w-full py-4 bg-white/5 text-primary/50 border border-white/10 rounded-2xl font-black uppercase tracking-widest text-xs transition-all flex items-center justify-center gap-3 cursor-not-allowed opacity-70"
+            aria-label="Google login temporarily disabled"
           >
             <div className="w-5 h-5 flex items-center justify-center bg-white rounded-full">
                <svg viewBox="0 0 24 24" className="w-3 h-3">
@@ -2793,18 +2780,40 @@ const MayChatModal = ({ isOpen, onClose, t, user, firebaseUser, onUpdateUser, ad
   const [showUpsell, setShowUpsell] = useState(false);
   const [isSpinningWheel, setIsSpinningWheel] = useState(false);
 
+  const getAssistantReply = (message: string) => {
+    const normalized = message.toLowerCase();
+    if (/(sleep|сон|спать|dormir|s[aа]n)/.test(normalized)) {
+      return 'Try keeping a consistent bedtime, dimming screens 60 minutes before sleep, and tracking how you feel in the morning.';
+    }
+    if (/(stress|тревог|стресс|relax|расслаб|meditat)/.test(normalized)) {
+      return 'Take five slow breaths: inhale for 4 seconds and exhale for 6. A short walk or a 5-minute meditation can also help.';
+    }
+    if (/(workout|трен|спорт|exercise|ходьб|walk)/.test(normalized)) {
+      return 'Start gently: 5 minutes of warm-up, then choose an intensity where you can still speak in short sentences. Consistency matters more than speed.';
+    }
+    return 'I can help you build a simple wellness routine. Tell me about your sleep, activity, stress, or what you want to improve today.';
+  };
+
   const handleSend = async () => {
-    if (!input.trim()) return;
+    const userMsg = input.trim().slice(0, 1000);
+    if (!userMsg || !user || !firebaseUser) return;
+
+    const requestsLeft = Math.max(0, Number(user.aiRequests ?? 0));
+    if (requestsLeft < 1) {
+      setShowUpsell(true);
+      return;
+    }
     
-    const userMsg = input;
     setMessages(prev => [...prev, { role: 'user', content: userMsg }]);
     setInput('');
 
-    // Mock AI response
+    const remaining = requestsLeft - 1;
+    const updatedUser = { ...user, aiRequests: remaining };
+    onUpdateUser(updatedUser);
     setTimeout(() => {
-      setMessages(prev => [...prev, { role: 'assistant', content: t('mayChatGreeting') }]);
-      setShowUpsell(true);
-    }, 1000);
+      setMessages(prev => [...prev, { role: 'assistant', content: getAssistantReply(userMsg) }]);
+      if (remaining === 0) setShowUpsell(true);
+    }, 350);
   };
 
   const handleSpin = async () => {
@@ -2975,6 +2984,24 @@ const LevelInfoModal = ({ isOpen, onClose, t }: { isOpen: boolean; onClose: () =
   );
 };
 
+const GeoBlockedModal = () => (
+  <div className="fixed inset-0 z-[500] flex items-center justify-center p-6 bg-black/60 backdrop-blur-xl">
+    <motion.div
+      initial={{ opacity: 0, scale: 0.92, y: 16 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      className="glass-card w-full max-w-md p-10 text-center neon-border border-white/20 shadow-2xl shadow-purple-500/10"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="geo-block-title"
+    >
+      <div className="text-7xl mb-6" aria-hidden="true">😔</div>
+      <h2 id="geo-block-title" className="text-xl md:text-2xl font-black uppercase tracking-widest text-primary">
+        Нам жаль, но продукт не доступен в вашем регионе
+      </h2>
+    </motion.div>
+  </div>
+);
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [theme, setTheme] = useState(() => localStorage.getItem('tunzok_theme') || 'Dark');
@@ -2994,8 +3021,29 @@ export default function App() {
   } | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [isGeoBlocked, setIsGeoBlocked] = useState(false);
 
   // Handle Auth State
+  useEffect(() => {
+    let cancelled = false;
+    const checkRegion = async () => {
+      try {
+        const response = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(5000) });
+        if (!response.ok) return;
+        const location = await response.json();
+        if (!cancelled && String(location.country_code).toUpperCase() === 'RU') {
+          setIsGeoBlocked(true);
+          await signOut(auth);
+        }
+      } catch (error) {
+        // Geo lookup is best-effort: a provider/network failure must not lock out users.
+        console.warn('Geo check unavailable:', error);
+      }
+    };
+    checkRegion();
+    return () => { cancelled = true; };
+  }, []);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       setFirebaseUser(fbUser);
@@ -3326,6 +3374,8 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {isGeoBlocked && <GeoBlockedModal />}
 
       <AnimatePresence>
         {!user && !authLoading && (
