@@ -2275,6 +2275,7 @@ const AuthScreen = ({
     const email = `u_${hexUsername}@tunzok.app`;
 
     setError('');
+    setUsernameExists(false);
 
     if (isRegister) {
       if (!formData.username || !formData.password || !formData.confirmPassword) {
@@ -2287,10 +2288,6 @@ const AuthScreen = ({
       }
       if (!validatePassword(formData.password)) {
         setError("Password must be 10+ chars, include numbers, upper/lower case and special symbols");
-        return;
-      }
-      if (usernameExists) {
-        setError(t('usernameTaken'));
         return;
       }
       if (!captchaSolved) {
