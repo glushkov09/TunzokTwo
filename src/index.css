@@ -14,6 +14,7 @@
   --accent-purple: #8b5cf6;
   --accent-purple-glow: rgba(139, 92, 246, 0.2);
   --card-bg: rgba(255, 255, 255, 0.7);
+  --liquid-panel-bg: rgba(248, 250, 252, 0.88);
   --card-border: rgba(0, 0, 0, 0.05);
   --neon-bg-1: rgba(139, 92, 246, 0.05);
   --neon-bg-2: rgba(168, 85, 247, 0.03);
@@ -27,6 +28,7 @@
   --accent-purple: #8b5cf6;
   --accent-purple-glow: rgba(139, 92, 246, 0.5);
   --card-bg: rgba(255, 255, 255, 0.03);
+  --liquid-panel-bg: rgba(15, 15, 24, 0.88);
   --card-border: rgba(255, 255, 255, 0.08);
   --neon-bg-1: rgba(139, 92, 246, 0.15);
   --neon-bg-2: rgba(168, 85, 247, 0.1);
@@ -75,8 +77,8 @@ body {
   isolation: isolate;
   overflow: hidden;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.035) 42%, rgba(139, 92, 246, 0.10)),
-    var(--card-bg);
+    linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.045) 42%, rgba(139, 92, 246, 0.12)),
+    var(--liquid-panel-bg);
   border-color: rgba(255, 255, 255, 0.16);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.24),

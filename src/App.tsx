@@ -128,6 +128,14 @@ const TRANSLATIONS: Record<Language, any> = {
     athleteDesc: "Complete 5 workout sessions",
     explorer: "Explorer",
     explorerDesc: "Walk a total of 10 kilometers",
+    social: "Social",
+    socialDesc: "Add your first friend",
+    marathon: "Marathon",
+    marathonDesc: "Walk a total of 20 kilometers",
+    enlightened: "Enlightened",
+    enlightenedDesc: "Complete 60 meditation sessions",
+    showAchievements: "Show all achievements",
+    hideAchievements: "Hide achievements",
     claim: "Claim",
     claimed: "Claimed",
     progress: "Progress",
@@ -290,6 +298,14 @@ const TRANSLATIONS: Record<Language, any> = {
     athleteDesc: "Završite 5 treninga",
     explorer: "Istraživač",
     explorerDesc: "Prepešačite ukupno 10 kilometara",
+    social: "Društvenjak",
+    socialDesc: "Dodajte prvog prijatelja",
+    marathon: "Maraton",
+    marathonDesc: "Prepešačite ukupno 20 kilometara",
+    enlightened: "Prosvetljeni",
+    enlightenedDesc: "Završite 60 sesija meditacije",
+    showAchievements: "Prikaži sva dostignuća",
+    hideAchievements: "Sakrij dostignuća",
     claim: "Preuzmi",
     claimed: "Preuzeto",
     progress: "Napredak",
@@ -453,6 +469,14 @@ const TRANSLATIONS: Record<Language, any> = {
     athleteDesc: "Completa 5 sesiones de entrenamiento",
     explorer: "Explorador",
     explorerDesc: "Camina un total de 10 kilómetros",
+    social: "Social",
+    socialDesc: "Añade tu primer amigo",
+    marathon: "Maratón",
+    marathonDesc: "Camina un total de 20 kilómetros",
+    enlightened: "Iluminado",
+    enlightenedDesc: "Completa 60 sesiones de meditación",
+    showAchievements: "Mostrar todos los logros",
+    hideAchievements: "Ocultar logros",
     claim: "Reclamar",
     claimed: "Reclamado",
     progress: "Progreso",
@@ -616,6 +640,14 @@ const TRANSLATIONS: Record<Language, any> = {
     athleteDesc: "5回のワークアウトセッションを完了する",
     explorer: "エクスプローラー",
     explorerDesc: "合計10キロメートル歩く",
+    social: "ソーシャル",
+    socialDesc: "最初の友達を追加する",
+    marathon: "マラソン",
+    marathonDesc: "合計20キロメートル歩く",
+    enlightened: "悟りを開いた者",
+    enlightenedDesc: "60回の瞑想セッションを完了する",
+    showAchievements: "すべての実績を表示",
+    hideAchievements: "実績を隠す",
     claim: "受け取る",
     claimed: "取得済み",
     progress: "進捗",
@@ -779,6 +811,14 @@ const TRANSLATIONS: Record<Language, any> = {
     athleteDesc: "Завершите 5 тренировок",
     explorer: "Исследователь",
     explorerDesc: "Пройдите в общей сложности 10 километров",
+    social: "Социум",
+    socialDesc: "Добавьте одного друга",
+    marathon: "Марафон",
+    marathonDesc: "Пройдите в общей сложности 20 километров",
+    enlightened: "Просветлённый",
+    enlightenedDesc: "Завершите 60 сеансов медитации",
+    showAchievements: "Показать все достижения",
+    hideAchievements: "Скрыть достижения",
     claim: "Получить",
     claimed: "Получено",
     progress: "Прогресс",
@@ -942,6 +982,14 @@ const TRANSLATIONS: Record<Language, any> = {
     athleteDesc: "Complétez 5 sessions d'entraînement",
     explorer: "Explorateur",
     explorerDesc: "Marchez un total de 10 kilomètres",
+    social: "Sociable",
+    socialDesc: "Ajoutez votre premier ami",
+    marathon: "Marathon",
+    marathonDesc: "Marchez un total de 20 kilomètres",
+    enlightened: "Éveillé",
+    enlightenedDesc: "Complétez 60 sessions de méditation",
+    showAchievements: "Afficher tous les succès",
+    hideAchievements: "Masquer les succès",
     claim: "Réclamer",
     claimed: "Réclamé",
     progress: "Progrès",
@@ -1165,6 +1213,7 @@ const MeditationModal = ({ isOpen, onClose, mode, t, onActivityComplete, isPremi
 
   const handleEnd = () => {
     onActivityComplete('meditationGuru', 1);
+    onActivityComplete('enlightened', 1);
     onActivityComplete('beginner', 1);
     onClose();
   };
@@ -1312,6 +1361,7 @@ const WalkModal = ({ isOpen, onClose, onSave, t, onActivityComplete }: { isOpen:
     
     // Update achievements
     onActivityComplete('explorer', parseFloat(distance));
+    onActivityComplete('marathon', parseFloat(distance));
     onActivityComplete('beginner', 1);
     
     onClose();
@@ -1735,9 +1785,12 @@ const ACHIEVEMENTS_LIST = [
   { id: 'meditationGuru', titleKey: 'meditationGuru', descKey: 'meditationGuruDesc', target: 10, icon: Wind, color: 'text-cyan-400', bgColor: 'bg-cyan-500/10' },
   { id: 'athlete', titleKey: 'athlete', descKey: 'athleteDesc', target: 5, icon: Dumbbell, color: 'text-red-400', bgColor: 'bg-red-500/10' },
   { id: 'explorer', titleKey: 'explorer', descKey: 'explorerDesc', target: 10, icon: Footprints, color: 'text-orange-400', bgColor: 'bg-orange-500/10' },
+  { id: 'social', titleKey: 'social', descKey: 'socialDesc', target: 1, icon: Users, color: 'text-pink-400', bgColor: 'bg-pink-500/10' },
+  { id: 'marathon', titleKey: 'marathon', descKey: 'marathonDesc', target: 20, icon: Footprints, color: 'text-amber-400', bgColor: 'bg-amber-500/10' },
+  { id: 'enlightened', titleKey: 'enlightened', descKey: 'enlightenedDesc', target: 60, icon: Wind, color: 'text-sky-400', bgColor: 'bg-sky-500/10' },
 ];
 
-const ProfileTab = ({ user, onUpdateUser, t, achievementProgress, onClaimAchievement, addNotification }: { user: any; onUpdateUser: (u: any) => void; t: (k: string) => string; achievementProgress: any; onClaimAchievement: (id: string) => void; addNotification: (t: string, m: string, type?: any) => void; key?: string }) => {
+const ProfileTab = ({ user, onUpdateUser, t, achievementProgress, onClaimAchievement, addNotification, onActivityComplete }: { user: any; onUpdateUser: (u: any) => void; t: (k: string) => string; achievementProgress: any; onClaimAchievement: (id: string) => void; addNotification: (t: string, m: string, type?: any) => void; onActivityComplete: (id: string, amount?: number, isAbsolute?: boolean) => void; key?: string }) => {
   const [metrics, setMetrics] = useState(() => {
     const saved = localStorage.getItem('tunzok_metrics');
     if (saved) return JSON.parse(saved);
@@ -1754,6 +1807,8 @@ const ProfileTab = ({ user, onUpdateUser, t, achievementProgress, onClaimAchieve
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isEditingName, setIsEditingName] = useState(false);
+  const [showAllAchievements, setShowAllAchievements] = useState(false);
+  const hasAddedFriend = (achievementProgress.social?.current || 0) >= 1;
   const [tempName, setTempName] = useState(user?.name || '');
   const [isLevelInfoOpen, setIsLevelInfoOpen] = useState(false);
   const [isPremiumExpanded, setIsPremiumExpanded] = useState(false);
@@ -1971,7 +2026,7 @@ const ProfileTab = ({ user, onUpdateUser, t, achievementProgress, onClaimAchieve
               <h3 className="font-black uppercase tracking-widest text-sm">{t('achievements')}</h3>
             </div>
             <div className="space-y-4">
-              {ACHIEVEMENTS_LIST.map((ach) => {
+              {ACHIEVEMENTS_LIST.slice(0, showAllAchievements ? ACHIEVEMENTS_LIST.length : 2).map((ach) => {
                 const progress = achievementProgress[ach.id] || { current: 0, claimed: false };
                 const isCompleted = progress.current >= ach.target;
                 const percent = Math.min(100, (progress.current / ach.target) * 100);
@@ -2019,6 +2074,13 @@ const ProfileTab = ({ user, onUpdateUser, t, achievementProgress, onClaimAchieve
                 );
               })}
             </div>
+            <button
+              onClick={() => setShowAllAchievements((visible) => !visible)}
+              className="mt-5 w-full py-3 rounded-xl border border-purple-400/25 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2"
+            >
+              {showAllAchievements ? t('hideAchievements') : t('showAchievements')}
+              <Plus size={13} className={`transition-transform duration-300 ${showAllAchievements ? 'rotate-45' : ''}`} />
+            </button>
           </div>
 
           {/* Friends Card */}
@@ -2043,8 +2105,14 @@ const ProfileTab = ({ user, onUpdateUser, t, achievementProgress, onClaimAchieve
                     className="w-full bg-secondary/5 border border-secondary/10 rounded-xl p-3 text-[10px] focus:border-purple-500 outline-none text-primary"
                   />
                 </div>
-                <button className="w-full py-3 bg-purple-600/10 hover:bg-purple-600/20 border border-purple-500/20 rounded-xl text-purple-400 text-[10px] font-black uppercase tracking-widest transition-all">
-                  {t('addFriend')}
+                <button
+                  onClick={() => {
+                    onActivityComplete('social', 1, true);
+                  }}
+                  disabled={hasAddedFriend}
+                  className="w-full py-3 bg-purple-600/10 hover:bg-purple-600/20 border border-purple-500/20 rounded-xl text-purple-400 text-[10px] font-black uppercase tracking-widest transition-all disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {hasAddedFriend ? t('claimed') : t('addFriend')}
                 </button>
               </div>
             </div>
@@ -3339,6 +3407,9 @@ export default function App() {
       meditationGuru: { current: 0, claimed: false },
       athlete: { current: 0, claimed: false },
       explorer: { current: 0, claimed: false },
+      social: { current: 0, claimed: false },
+      marathon: { current: 0, claimed: false },
+      enlightened: { current: 0, claimed: false },
     };
   });
 
@@ -3562,7 +3633,7 @@ export default function App() {
       <main className="container mx-auto max-w-4xl px-4">
         <AnimatePresence mode="wait">
           {activeTab === 'home' && <HomeTab key="home" t={t} onActivityComplete={updateAchievement} user={user} />}
-          {activeTab === 'profile' && <ProfileTab key="profile" user={user} onUpdateUser={onUpdateUser} t={t} achievementProgress={achievementProgress} onClaimAchievement={claimAchievement} addNotification={addNotification} />}
+          {activeTab === 'profile' && <ProfileTab key="profile" user={user} onUpdateUser={onUpdateUser} t={t} achievementProgress={achievementProgress} onClaimAchievement={claimAchievement} addNotification={addNotification} onActivityComplete={updateAchievement} />}
           {activeTab === 'community' && <CommunityTab key="community" t={t} />}
           {activeTab === 'settings' && <SettingsTab key="settings" theme={theme} onThemeChange={setTheme} onDeleteAccount={handleDeleteAccount} onLogout={handleLogout} lang={lang} onLangChange={setLang} t={t} />}
         </AnimatePresence>
