@@ -3540,7 +3540,7 @@ export default function App() {
 
       {/* Navigation - Desktop */}
       <nav className="hidden md:flex justify-center mb-16">
-        <div className="glass-card p-2 flex gap-2 neon-border">
+        <div className="glass-card liquid-glass-panel p-2 flex gap-2 neon-border">
           {tabs.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -3570,7 +3570,7 @@ export default function App() {
 
       {/* Navigation - Mobile */}
       <nav className="md:hidden fixed bottom-8 left-1/2 -translate-x-1/2 w-[90%] z-50">
-        <div className="glass-card p-4 flex justify-around items-center neon-border">
+        <div className="glass-card liquid-glass-panel p-4 flex justify-around items-center neon-border">
           {tabs.map(({ id, icon: Icon }) => (
             <button
               key={id}
